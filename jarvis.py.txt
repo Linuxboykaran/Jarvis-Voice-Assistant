@@ -1,0 +1,62 @@
+import speech_recognition as sr
+import pyttsx3
+import datetime
+import wikipedia
+import pywhatkit
+
+engine = pyttsx3.init()
+engine.setProperty('rate', 170)
+
+def speak(text):
+    engine.say(text)
+    engine.runAndWait()
+
+def wish_me():
+    hour = int(datetime.datetime.now().hour)
+    if hour < 12:
+        speak("Good Morning Karan")
+    elif hour < 18:
+        speak("Good Afternoon Karan")
+    else:
+        speak("Good Evening Karan")
+    speak("I am Jarvis, how can I help you?")
+
+def take_command():
+    r = sr.Recognizer()
+    with sr.Microphone() as source:
+        print("Listening...")
+        r.pause_threshold = 1
+        audio = r.listen(source)
+
+    try:
+        print("Recognizing...")
+        query = r.recognize_google(audio, language='en-in')
+        print(f"User said: {query}")
+    except:
+        return "None"
+    return query.lower()
+
+if __name__ == "__main__":
+    wish_me()
+    while True:
+        query = take_command()
+
+        if "time" in query:
+            strTime = datetime.datetime.now().strftime("%H:%M")
+            speak(f"The time is {strTime}")
+
+        elif "play" in query:
+            song = query.replace("play", "")
+            speak(f"Playing {song}")
+            pywhatkit.playonyt(song)
+
+        elif "wikipedia" in query:
+            speak("Searching Wikipedia...")
+            query = query.replace("wikipedia", "")
+            results = wikipedia.summary(query, sentences=2)
+            speak("According to Wikipedia")
+            speak(results)
+
+        elif "stop" in query or "exit" in query:
+            speak("Goodbye! Have a great day!")
+            break
